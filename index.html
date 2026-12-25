@@ -50,8 +50,7 @@
             gap: 8px;
         }
 
-        .toolbar button,
-        .toolbar a {
+        .toolbar button {
             font: inherit;
             font-size: 9.5pt;
             color: var(--ink-soft);
@@ -63,8 +62,7 @@
             text-decoration: none;
         }
 
-        .toolbar button:hover,
-        .toolbar a:hover { border-color: #999; color: var(--ink); }
+        .toolbar button:hover { border-color: #999; color: var(--ink); }
 
         /* ---------- Header ---------- */
         .cv-header {
@@ -153,17 +151,9 @@
         /* ---------- Experience ---------- */
         .entry {
             margin-bottom: 12px;
-            break-inside: avoid;
-            page-break-inside: avoid;
         }
 
         .entry:last-child { margin-bottom: 0; }
-
-        /* an entry with sub-entries is too tall to keep on one page */
-        .entry.has-sub {
-            break-inside: auto;
-            page-break-inside: auto;
-        }
 
         .entry-head {
             display: flex;
@@ -202,8 +192,6 @@
 
         .sub-entry {
             margin-bottom: 9px;
-            break-inside: avoid;
-            page-break-inside: avoid;
         }
 
         .sub-entry:last-child { margin-bottom: 0; }
@@ -219,37 +207,6 @@
 
         a.credential { color: var(--ink-soft); }
 
-        /* ---------- Print ---------- */
-        @page {
-            size: A4;
-            margin: 14mm 16mm;
-        }
-
-        @media print {
-            html { background: #fff; }
-
-            body {
-                padding: 0;
-                font-size: 10pt;
-                color: #000;
-            }
-
-            .sheet {
-                width: auto;
-                min-height: 0;
-                margin: 0;
-                padding: 0;
-                box-shadow: none;
-            }
-
-            .no-print { display: none !important; }
-
-            .section-title,
-            .entry-head { page-break-after: avoid; break-after: avoid; }
-
-            a { color: #000; text-decoration: none; }
-        }
-
         /* ---------- Small screens ---------- */
         @media screen and (max-width: 230mm) {
             body { padding: 12px 8px 32px; }
@@ -261,10 +218,8 @@
     </style>
 </head>
 <body>
-    <div class="toolbar no-print">
+    <div class="toolbar">
         <button id="lang-switcher" type="button">EN</button>
-        <button id="print-btn" type="button">Print / PDF</button>
-        <a href="export.html" target="_blank">Export</a>
     </div>
 
     <main class="sheet" id="cv"></main>
@@ -560,7 +515,7 @@
                 : '';
 
             return `
-                <div class="entry${sites ? ' has-sub' : ''}">
+                <div class="entry">
                     <div class="entry-head">
                         <div class="entry-title">${escapeHtml(job.title)}</div>
                         <div class="entry-period">${escapeHtml(job.period)}</div>
@@ -674,9 +629,6 @@
             renderCv();
 
             document.getElementById('lang-switcher').addEventListener('click', switchLanguage);
-            document.getElementById('print-btn').addEventListener('click', function () {
-                window.print();
-            });
         });
     </script>
 </body>
