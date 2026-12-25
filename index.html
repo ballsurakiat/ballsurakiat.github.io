@@ -118,17 +118,20 @@
 
         .muted { color: var(--ink-light); }
 
-        /* ---------- About ---------- */
-        .stats {
-            font-size: 9.5pt;
-            color: var(--ink-soft);
+        /* ---------- Selected Work ---------- */
+        .work-list {
+            display: grid;
+            gap: 10px;
         }
 
-        .stats span + span::before {
-            content: "•";
-            color: var(--rule);
-            margin: 0 8px;
+        .work-item.entry { margin: 0; }
+
+        .work-item h3 {
+            font-size: inherit;
+            margin: 0 0 2px;
         }
+
+        .work-item p { margin: 0; }
 
         /* ---------- Skills ---------- */
         .skills {
@@ -272,15 +275,29 @@
             en: {
                 hero: {
                     title: "Surakiat Nantasaeng",
-                    subtitle: "Senior Full Stack Developer",
+                    subtitle: "Senior Software Engineer · Full Stack Developer",
                     location: "Bangkok, Thailand"
                 },
                 about: {
-                    title: "About Me",
-                    description: "Passionate Senior Full Stack Developer with extensive experience in modern web technologies. Specialized in building scalable applications using cutting-edge frameworks and cloud platforms.",
-                    years: "Years Experience",
-                    projects: "Projects Completed",
-                    companies: "Companies Worked"
+                    title: "Profile",
+                    description: "I build web applications and backend services for payments, e-commerce, and content management. At SC Asset, I work across the frontend and backend with Vue.js, Node.js, and PostgreSQL."
+                },
+                selectedWork: {
+                    title: "Selected Work",
+                    projects: [
+                        {
+                            name: "Ruejai Payment Gateway · SC Asset",
+                            description: "Built and set up a central payment gateway from the ground up to serve SC Asset’s business units and external partners."
+                        },
+                        {
+                            name: "SIM and eSIM Online Store · AIS",
+                            description: "Built features for online sales of physical SIM cards and eSIMs, diagnosed backend issues, and generated reports."
+                        },
+                        {
+                            name: "True.th Content Management · Egg Digital",
+                            description: "Developed a single backend portal for managing True.th content, planned features, and maintained the system."
+                        }
+                    ]
                 },
                 skills: {
                     title: "Technical Skills",
@@ -373,15 +390,29 @@
             th: {
                 hero: {
                     title: "สุรเกียรติ นันทแสง",
-                    subtitle: "Senior Full Stack Developer",
+                    subtitle: "Senior Software Engineer · Full Stack Developer",
                     location: "กรุงเทพฯ ประเทศไทย"
                 },
                 about: {
-                    title: "เกี่ยวกับฉัน",
-                    description: "นักพัฒนาซอฟต์แวร์สายฟูลสแตกอาวุโสที่มีความหลงใหลในเทคโนโลยีเว็บสมัยใหม่ มีประสบการณ์มากมายในการพัฒนาแอปพลิเคชันที่ปรับขนาดได้โดยใช้เฟรมเวิร์กและแพลตฟอร์มคลาวด์ล้ำสมัย",
-                    years: "ปีแห่งประสบการณ์",
-                    projects: "โปรเจกต์ที่เสร็จสิ้น",
-                    companies: "บริษัทที่ทำงาน"
+                    title: "โปรไฟล์",
+                    description: "ผมพัฒนาเว็บแอปและระบบหลังบ้านสำหรับงานชำระเงิน อีคอมเมิร์ซ และการจัดการคอนเทนต์ ที่ SC Asset ผมทำงานทั้งฝั่งหน้าเว็บและหลังบ้านด้วย Vue.js, Node.js และ PostgreSQL"
+                },
+                selectedWork: {
+                    title: "ผลงานที่คัดมา",
+                    projects: [
+                        {
+                            name: "Ruejai Payment Gateway · SC Asset",
+                            description: "พัฒนาและตั้งค่าเกตเวย์ชำระเงินส่วนกลางตั้งแต่เริ่มต้น เพื่อให้หน่วยธุรกิจของ SC Asset และพันธมิตรภายนอกใช้บริการรับชำระเงินได้"
+                        },
+                        {
+                            name: "ร้านค้าออนไลน์สำหรับซิมและ eSIM · AIS",
+                            description: "พัฒนาฟีเจอร์ขายซิมและ eSIM ออนไลน์ ตรวจสอบปัญหาฝั่งระบบหลังบ้าน และจัดทำรายงาน"
+                        },
+                        {
+                            name: "ระบบจัดการคอนเทนต์ True.th · Egg Digital",
+                            description: "พัฒนาพอร์ทัลหลังบ้านให้ทีมจัดการคอนเทนต์ True.th ได้จากที่เดียว พร้อมวางแผนฟีเจอร์และดูแลระบบ"
+                        }
+                    ]
                 },
                 skills: {
                     title: "ทักษะทางเทคนิค",
@@ -478,11 +509,6 @@
             email: "surakiat.n@gmail.com",
             linkedin: { label: "linkedin.com/in/ballsurakiat", url: "https://www.linkedin.com/in/ballsurakiat/" },
             github: { label: "github.com/ballsurakiat", url: "https://github.com/ballsurakiat" },
-            stats: [
-                { value: "5+", key: "years" },
-                { value: "10+", key: "projects" },
-                { value: "4", key: "companies" }
-            ],
             skills: [
                 { key: "frontend", items: ["TypeScript", "Vue.js", "Tailwind + DaisyUI", "HTML/CSS"] },
                 { key: "backend", items: ["Node.js", "Nest.js", "Express.js", "REST APIs"] },
@@ -549,8 +575,12 @@
         function renderCv() {
             const lang = translations[currentLang];
 
-            const stats = profile.stats.map(function (stat) {
-                return `<span>${escapeHtml(stat.value)} ${escapeHtml(lang.about[stat.key])}</span>`;
+            const selectedWork = lang.selectedWork.projects.map(function (project) {
+                return `
+                    <article class="entry work-item">
+                        <h3>${escapeHtml(project.name)}</h3>
+                        <p>${escapeHtml(project.description)}</p>
+                    </article>`;
             }).join('');
 
             const skills = profile.skills.map(function (group) {
@@ -580,7 +610,11 @@
                 <section class="section">
                     <h2 class="section-title">${escapeHtml(lang.about.title)}</h2>
                     <p>${escapeHtml(lang.about.description)}</p>
-                    <div class="stats">${stats}</div>
+                </section>
+
+                <section class="section">
+                    <h2 class="section-title">${escapeHtml(lang.selectedWork.title)}</h2>
+                    <div class="work-list">${selectedWork}</div>
                 </section>
 
                 <section class="section">
