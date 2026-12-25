@@ -13,12 +13,11 @@
             --ink-soft: #4a4a4a;
             --ink-light: #6b6b6b;
             --rule: #d4d4d4;
-            --rule-strong: #1a1a1a;
         }
 
         * { box-sizing: border-box; }
 
-        html { background: #e9e9e9; }
+        html { background: #fff; }
 
         body {
             font-family: 'Inter', 'Noto Sans Thai', Arial, sans-serif;
@@ -26,28 +25,22 @@
             line-height: 1.55;
             color: var(--ink);
             margin: 0;
-            padding: 24px 12px 48px;
+            padding: 24px 20px 48px;
             -webkit-font-smoothing: antialiased;
         }
 
-        /* ---------- A4 sheet ---------- */
-        .sheet {
-            width: 210mm;
-            min-height: 297mm;
-            margin: 0 auto;
-            padding: 16mm 18mm;
-            background: #fff;
-            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+        .sheet,
+        .toolbar {
+            max-width: 760px;
+            margin-inline: auto;
         }
 
         /* ---------- Toolbar ---------- */
         .toolbar {
-            width: 210mm;
-            margin: 0 auto 12px;
+            margin-bottom: 8px;
             display: flex;
             justify-content: flex-end;
             align-items: center;
-            gap: 8px;
         }
 
         .toolbar button {
@@ -66,7 +59,7 @@
 
         /* ---------- Header ---------- */
         .cv-header {
-            border-bottom: 2px solid var(--rule-strong);
+            border-bottom: 1px solid var(--rule);
             padding-bottom: 10px;
             margin-bottom: 18px;
         }
@@ -88,12 +81,9 @@
         .cv-contact {
             font-size: 9.5pt;
             color: var(--ink-soft);
-        }
-
-        .cv-contact span + span::before {
-            content: "|";
-            color: var(--rule);
-            margin: 0 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px 16px;
         }
 
         .cv-contact a { color: var(--ink-soft); text-decoration: none; }
@@ -106,15 +96,13 @@
             font-size: 10.5pt;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.08em;
-            border-bottom: 1px solid var(--rule-strong);
+            letter-spacing: 0.04em;
+            border-bottom: 1px solid var(--rule);
             padding-bottom: 3px;
             margin: 0 0 10px;
         }
 
         p { margin: 0 0 6px; }
-
-        .muted { color: var(--ink-light); }
 
         /* ---------- Selected Work ---------- */
         .work-list {
@@ -198,28 +186,52 @@
 
         .sub-title { font-weight: 600; }
 
-        .sub-label {
-            font-size: 9.5pt;
+        .sub-list summary {
             font-weight: 600;
             color: var(--ink-soft);
-            margin-bottom: 6px;
+            cursor: pointer;
         }
+
+        .sub-list[open] summary { margin-bottom: 6px; }
 
         a.credential { color: var(--ink-soft); }
 
         /* ---------- Small screens ---------- */
-        @media screen and (max-width: 230mm) {
-            body { padding: 12px 8px 32px; }
-            .sheet, .toolbar { width: 100%; }
-            .sheet { min-height: 0; padding: 20px 18px; }
+        @media screen and (max-width: 620px) {
+            body { padding: 16px 16px 32px; }
             .skills { grid-template-columns: 1fr; }
             .skill-label { min-width: 28mm; }
+            .entry-head { flex-wrap: wrap; gap: 0 12px; }
+        }
+
+        @page {
+            size: A4;
+            margin: 13mm 15mm;
+        }
+
+        @media print {
+            body {
+                padding: 0;
+                font-size: 10pt;
+                line-height: 1.3;
+            }
+
+            .sheet { max-width: none; }
+            .toolbar, .sub-list { display: none; }
+            .cv-header { margin-bottom: 9pt; padding-bottom: 6pt; }
+            .cv-role { font-size: 11pt; margin-bottom: 3pt; }
+            .section { margin-bottom: 8pt; }
+            .section:last-child { margin-bottom: 0; }
+            .section-title { margin-bottom: 5pt; break-after: avoid; }
+            .work-list { gap: 5pt; }
+            .entry { margin-bottom: 5pt; break-inside: avoid; }
+            .entry-org, .entry-desc { margin-bottom: 1pt; }
         }
     </style>
 </head>
 <body>
     <div class="toolbar">
-        <button id="lang-switcher" type="button">EN</button>
+        <button id="lang-switcher" type="button" aria-label="Switch language / เปลี่ยนภาษา">EN</button>
     </div>
 
     <main class="sheet" id="cv"></main>
@@ -336,10 +348,6 @@
                 certifications: {
                     title: "Certifications",
                     viewCredential: "View Credential"
-                },
-                contact: {
-                    title: "Let's Work Together",
-                    description: "I'm always interested in new opportunities and exciting projects."
                 }
             },
             th: {
@@ -451,10 +459,6 @@
                 certifications: {
                     title: "ใบรับรอง",
                     viewCredential: "ดูใบรับรอง"
-                },
-                contact: {
-                    title: "มาทำงานด้วยกัน",
-                    description: "ฉันสนใจโอกาสใหม่ๆ และโปรเจกต์ที่น่าสนใจเสมอ"
                 }
             }
         };
@@ -508,10 +512,10 @@
             }).join('');
 
             const sitesHtml = sites
-                ? `<div class="sub-list">
-                        <div class="sub-label">${escapeHtml(lang.experience.projectDetails)}</div>
+                ? `<details class="sub-list">
+                        <summary>${escapeHtml(lang.experience.projectDetails)}</summary>
                         ${sites}
-                   </div>`
+                   </details>`
                 : '';
 
             return `
@@ -599,15 +603,6 @@
                         <div class="entry-tech">
                             <a class="credential" href="${escapeHtml(profile.certification.url)}" target="_blank" rel="noopener">${escapeHtml(lang.certifications.viewCredential)}</a>
                         </div>
-                    </div>
-                </section>
-
-                <section class="section">
-                    <h2 class="section-title">${escapeHtml(lang.contact.title)}</h2>
-                    <p>${escapeHtml(lang.contact.description)}</p>
-                    <div class="cv-contact">
-                        <span><a href="mailto:${escapeHtml(profile.email)}">${escapeHtml(profile.email)}</a></span>
-                        <span><a href="${escapeHtml(profile.linkedin.url)}" target="_blank" rel="noopener">${escapeHtml(profile.linkedin.label)}</a></span>
                     </div>
                 </section>`;
 
